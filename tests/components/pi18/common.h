@@ -17,6 +17,7 @@ class TestablePipsolar : public Pipsolar {
   using Pipsolar::POLLING_COMMANDS_MAX;
   using Pipsolar::check_incoming_crc_;
   using Pipsolar::check_incoming_header_;
+  using Pipsolar::is_command_ack_;
   using Pipsolar::is_poll_nak_;
 
   // Put a raw answer (with CRC and CR) into the read buffer, as loop() does

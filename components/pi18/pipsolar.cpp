@@ -43,9 +43,9 @@ void Pipsolar::loop() {
     return;
   }
   if (this->state_ == STATE_COMMAND_COMPLETE) {
-    if (this->check_incoming_length_(4)) {
+    if (this->check_incoming_length_(4) || this->check_incoming_length_(2)) {
       if (this->check_incoming_crc_()) {
-        if (this->read_buffer_[1] == 'A' && this->read_buffer_[2] == 'C' && this->read_buffer_[3] == 'K') {
+        if (this->is_command_ack_()) {
           ESP_LOGD(TAG, "command successful");
         } else {
           ESP_LOGD(TAG, "command not successful");
@@ -209,6 +209,19 @@ uint8_t Pipsolar::check_incoming_crc_() {
   ESP_LOGD(TAG, "CRC NOK expected: %X %X but got: %X %X", ((uint8_t) ((crc16) >> 8)), ((uint8_t) ((crc16) & 0xff)),
            read_buffer_[read_pos_ - 3], read_buffer_[read_pos_ - 2]);
   return 0;
+}
+
+// A command is acknowledged with "(ACK" or "^1" and refused with "(NAK" or "^0", each followed by CRC and CR.
+// An LVX6048-class inverter answers "^S018DAT…" with "^1" (jblance/mpp-solar discussion #344).
+bool Pipsolar::is_command_ack_() const {
+  if (this->read_pos_ < 3)
+    return false;
+  const size_t length = this->read_pos_ - 3;
+  if (length == 4)
+    return this->read_buffer_[1] == 'A' && this->read_buffer_[2] == 'C' && this->read_buffer_[3] == 'K';
+  if (length == 2)
+    return this->read_buffer_[0] == '^' && this->read_buffer_[1] == '1';
+  return false;
 }
 
 bool Pipsolar::send_next_command_() {
