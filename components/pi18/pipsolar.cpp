@@ -1,4 +1,5 @@
 #include "pipsolar.h"
+#include <cstring>
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 #include "pipsolar_select.h"
@@ -76,9 +77,15 @@ void Pipsolar::loop() {
 
   if (this->state_ == STATE_POLL_COMPLETE) {
     if (this->check_incoming_crc_()) {
-      if (this->read_buffer_[0] == '(' && this->read_buffer_[1] == 'N' && this->read_buffer_[2] == 'A' &&
-          this->read_buffer_[3] == 'K') {
+      if (this->is_poll_nak_()) {
         ESP_LOGD(TAG, "poll %s NACK", this->enabled_polling_commands_[this->last_polling_command_].command);
+        this->handle_poll_error_(this->enabled_polling_commands_[this->last_polling_command_].identifier);
+        this->state_ = STATE_IDLE;
+        return;
+      }
+      if (!this->check_incoming_header_()) {
+        ESP_LOGD(TAG, "poll %s answer does not match its length header",
+                 this->enabled_polling_commands_[this->last_polling_command_].command);
         this->handle_poll_error_(this->enabled_polling_commands_[this->last_polling_command_].identifier);
         this->state_ = STATE_IDLE;
         return;
@@ -158,6 +165,32 @@ uint8_t Pipsolar::check_incoming_length_(uint8_t length) {
     return 1;
   }
   return 0;
+}
+
+// A poll is refused with "(NAK" or with "^0". The LV5048 answers "^0" to ^P009EY, ^P011EM and ^P013ED,
+// at times also to a query it answers with data on the next try.
+bool Pipsolar::is_poll_nak_() const {
+  if (this->read_pos_ < 3)
+    return false;
+  const size_t length = this->read_pos_ - 3;
+  if (length == 4)
+    return memcmp(this->read_buffer_, "(NAK", 4) == 0;
+  if (length == 2)
+    return this->read_buffer_[0] == '^' && this->read_buffer_[1] == '0';
+  return false;
+}
+
+// A data answer is "^D" and the three digit length of the rest: data, CRC and CR
+bool Pipsolar::check_incoming_header_() const {
+  if (this->read_pos_ <= ANSWER_HEADER_LENGTH || this->read_buffer_[0] != '^' || this->read_buffer_[1] != 'D')
+    return false;
+  size_t length = 0;
+  for (size_t i = 2; i < ANSWER_HEADER_LENGTH; i++) {
+    if (this->read_buffer_[i] < '0' || this->read_buffer_[i] > '9')
+      return false;
+    length = length * 10 + (this->read_buffer_[i] - '0');
+  }
+  return length == this->read_pos_ - ANSWER_HEADER_LENGTH;
 }
 
 uint8_t Pipsolar::check_incoming_crc_() {

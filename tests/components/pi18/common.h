@@ -1,4 +1,5 @@
 #pragma once
+#include <cstring>
 #include "esphome/components/pi18/pipsolar.h"
 
 namespace esphome::pi18::testing {
@@ -14,6 +15,17 @@ class TestablePipsolar : public Pipsolar {
   using Pipsolar::handle_p007piri_;
   using Pipsolar::handle_poll_error_;
   using Pipsolar::POLLING_COMMANDS_MAX;
+  using Pipsolar::check_incoming_crc_;
+  using Pipsolar::check_incoming_header_;
+  using Pipsolar::is_poll_nak_;
+
+  // Put a raw answer (with CRC and CR) into the read buffer, as loop() does
+  void receive(const char *frame, size_t length) {
+    memcpy(this->read_buffer_, frame, length);
+    this->read_buffer_[length] = 0;
+    this->read_pos_ = length;
+  }
+  template<size_t N> void receive(const char (&frame)[N]) { this->receive(frame, N - 1); }
 
   // Registered poll command n as text, or "" when that slot is unused
   std::string polling_command(size_t n) const {
