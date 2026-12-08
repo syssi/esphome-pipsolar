@@ -220,6 +220,7 @@ class Pipsolar : public uart::UARTDevice, public PollingComponent {
   uint16_t pipsolar_crc_(uint8_t *msg, uint8_t len);
   bool send_next_command_();
   bool send_next_poll_();
+  bool is_command_ack_() const;
 
   void handle_poll_response_(ENUMPollingCommand polling_command, const char *message);
   void handle_poll_error_(ENUMPollingCommand polling_command);

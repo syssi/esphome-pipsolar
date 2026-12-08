@@ -520,6 +520,39 @@ TEST(Pi18Lv5048Test, P007pgs0TotalLoadAndChargingCurrent) {
   EXPECT_FLOAT_EQ(chg_a.state, 337.0f);
 }
 
+// ── Command answers (ACK, NAK) ────────────────────────────────────────────────
+
+// Answer of an LVX6048-class PI18 inverter to ^S018DAT…, see jblance/mpp-solar discussion #344
+static const char PI18_RAW_COMMAND_ACK[] = "^1\x0B\xC2\r";
+
+TEST(Pi18Lv5048Test, CaretOneCommandAnswerIsAck) {
+  TestablePipsolar inv;
+  inv.receive(PI18_RAW_COMMAND_ACK);
+  ASSERT_TRUE(inv.check_incoming_crc_());
+  EXPECT_TRUE(inv.is_command_ack_());
+}
+
+TEST(Pi18Lv5048Test, CaretZeroCommandAnswerIsNotAck) {
+  TestablePipsolar inv;
+  inv.receive(LV5048_RAW_REFUSED);
+  ASSERT_TRUE(inv.check_incoming_crc_());
+  EXPECT_FALSE(inv.is_command_ack_());
+}
+
+TEST(Pi18Lv5048Test, ParenAckCommandAnswerIsAck) {
+  TestablePipsolar inv;
+  inv.receive("(ACK9 \r");
+  ASSERT_TRUE(inv.check_incoming_crc_());
+  EXPECT_TRUE(inv.is_command_ack_());
+}
+
+TEST(Pi18Lv5048Test, ParenNakCommandAnswerIsNotAck) {
+  TestablePipsolar inv;
+  inv.receive(LV5048_RAW_NAK);
+  ASSERT_TRUE(inv.check_incoming_crc_());
+  EXPECT_FALSE(inv.is_command_ack_());
+}
+
 // ── Poll errors (timeout, NAK, CRC mismatch) ──────────────────────────────────
 //
 // A failed poll is decoded as an empty message. Missing fields must not be
