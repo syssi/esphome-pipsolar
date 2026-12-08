@@ -25,7 +25,7 @@ enum ENUMPollingCommand {
 };
 
 struct PollingCommand {
-  uint8_t *command;
+  const char *command;
   uint8_t length = 0;
   uint8_t errors;
   ENUMPollingCommand identifier;
@@ -217,7 +217,7 @@ class Pipsolar : public uart::UARTDevice, public PollingComponent {
   uint8_t check_incoming_length_(uint8_t length);
   bool is_poll_nak_() const;
   bool check_incoming_header_() const;
-  uint16_t pipsolar_crc_(uint8_t *msg, uint8_t len);
+  uint16_t pipsolar_crc_(const uint8_t *msg, uint8_t len);
   bool send_next_command_();
   bool send_next_poll_();
   bool is_command_ack_() const;
