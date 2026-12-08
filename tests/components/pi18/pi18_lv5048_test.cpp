@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <string>
 #include <vector>
 #include "common.h"
@@ -676,6 +677,47 @@ TEST(Pi18Lv5048Test, PollCommandsCarryTheirLength) {
   }
   EXPECT_EQ(commands.size(), 7u);
   EXPECT_NE(std::find(commands.begin(), commands.end(), "^P006FWS"), commands.end());
+}
+
+// ── Answer checks (NAK, length header) ────────────────────────────────────────
+
+TEST(Pi18Lv5048Test, CapturedDataAnswersPassAllChecks) {
+  for (const char *frame : {LV5048_RAW_P007FLAG, LV5048_RAW_P006MOD, LV5048_RAW_P005ET}) {
+    TestablePipsolar inv;
+    inv.receive(frame, strlen(frame));
+    EXPECT_TRUE(inv.check_incoming_crc_()) << frame;
+    EXPECT_FALSE(inv.is_poll_nak_()) << frame;
+    EXPECT_TRUE(inv.check_incoming_header_()) << frame;
+  }
+}
+
+TEST(Pi18Lv5048Test, CaretZeroAnswerIsNak) {
+  TestablePipsolar inv;
+  inv.receive(LV5048_RAW_REFUSED);
+  ASSERT_TRUE(inv.check_incoming_crc_());
+  EXPECT_TRUE(inv.is_poll_nak_());
+}
+
+TEST(Pi18Lv5048Test, ParenNakAnswerIsNak) {
+  TestablePipsolar inv;
+  inv.receive(LV5048_RAW_NAK);
+  ASSERT_TRUE(inv.check_incoming_crc_());
+  EXPECT_TRUE(inv.is_poll_nak_());
+}
+
+TEST(Pi18Lv5048Test, AnswerShorterThanItsHeaderIsRejected) {
+  TestablePipsolar inv;
+  // LV5048_RAW_P007FLAG with one field lost: the header still says 020
+  inv.receive("^D0201,1,0,0,1,0,1,0\xF6=\r");
+  EXPECT_FALSE(inv.check_incoming_header_());
+}
+
+TEST(Pi18Lv5048Test, AnswerWithoutDataHeaderIsRejected) {
+  TestablePipsolar inv;
+  inv.receive("^DX201,1,1,0,0,1,0,1,0\xF6=\r");
+  EXPECT_FALSE(inv.check_incoming_header_());
+  inv.receive(LV5048_RAW_REFUSED);
+  EXPECT_FALSE(inv.check_incoming_header_());
 }
 
 // ── Robustness ────────────────────────────────────────────────────────────────

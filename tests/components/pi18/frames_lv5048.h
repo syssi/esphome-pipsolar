@@ -183,4 +183,16 @@ static const char LV5048_RESPONSE_UNSUPPORTED[] = "^0";
 // "(NAK" + CRC(2) + CR  — payload after CRC stripping is "(NAK"
 static const char LV5048_RESPONSE_NAK[] = "(NAK";
 
+// ── Raw answers with CRC and CR ───────────────────────────────────────────────
+//
+// Verbatim from BanannaJoe's UART log in issue #54. A data answer is "^D", the three digit length of the
+// rest (data, CRC and CR), the data, CRC and CR.
+static const char LV5048_RAW_P007FLAG[] = "^D0201,1,1,0,0,1,0,1,0\xF6=\r";
+static const char LV5048_RAW_P006MOD[] = "^D00503\xB9Y\r";
+static const char LV5048_RAW_P005ET[] = "^D01100802946\x0Ey\r";
+// Answer to ^P009EY, ^P011EM and ^P013ED, sometimes followed by data on the next try
+static const char LV5048_RAW_REFUSED[] = "^0\x1B\xE3\r";
+// Answer to the malformed command ^MUCHGCR
+static const char LV5048_RAW_NAK[] = "(NAKss\r";
+
 }  // namespace esphome::pi18::testing
