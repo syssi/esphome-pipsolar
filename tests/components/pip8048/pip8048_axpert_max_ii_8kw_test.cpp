@@ -326,6 +326,26 @@ TEST(Pip8048Axpert8kwTest, QpiwsPollErrorLeavesSummariesUnknown) {
   EXPECT_FALSE(faults.has_state());
 }
 
+TEST(Pip8048Axpert8kwTest, QpiwsFaultCode) {
+  TestablePipsolar inv;
+  binary_sensor::BinarySensor fault;
+  inv.set_fault_code(&fault);
+  inv.handle_qpiws_("(00000000000000000000000000000000000");
+  EXPECT_FALSE(fault.state);
+  inv.handle_qpiws_("(00000000000000000000000000000000050");
+  EXPECT_TRUE(fault.state);
+  inv.handle_poll_error_(POLLING_QPIWS);
+  EXPECT_FALSE(fault.has_state());
+}
+
+TEST(Pip8048Axpert8kwTest, QpiwsShortFlagsLeaveFaultCodeUnknown) {
+  TestablePipsolar inv;
+  binary_sensor::BinarySensor fault;
+  inv.set_fault_code(&fault);
+  inv.handle_qpiws_("(00000000000000000000000000000000");
+  EXPECT_FALSE(fault.has_state());
+}
+
 TEST(Pip8048Axpert8kwTest, QpiriPollErrorKeepsOperationLogic) {
   TestablePipsolar inv;
   text_sensor::TextSensor logic;

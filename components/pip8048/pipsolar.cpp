@@ -12,6 +12,9 @@ namespace esphome::pip8048 {
 
 ESPHOME_LOG_TAG(TAG, "pip8048");
 
+// value_or(NAN) on an integer optional converts NaN to int, which is undefined
+static float int_or_nan(optional<int32_t> value) { return value.has_value() ? static_cast<float>(*value) : NAN; }
+
 void Pipsolar::setup() {
   this->state_ = STATE_IDLE;
   this->command_start_millis_ = 0;
@@ -356,11 +359,11 @@ void Pipsolar::handle_qpiri_(const char *message) {
   std::string current_max_charging_current_str = this->read_field_(message, &pos);
   if (this->current_max_ac_charging_current_) {
     this->current_max_ac_charging_current_->publish_state(
-        parse_number<int32_t>(current_max_ac_charging_current_str).value_or(NAN));
+        int_or_nan(parse_number<int32_t>(current_max_ac_charging_current_str)));
   }
   if (this->current_max_charging_current_) {
     this->current_max_charging_current_->publish_state(
-        parse_number<int32_t>(current_max_charging_current_str).value_or(NAN));
+        int_or_nan(parse_number<int32_t>(current_max_charging_current_str)));
   }
 
   std::string input_voltage_range_str = this->read_field_(message, &pos);
@@ -370,7 +373,7 @@ void Pipsolar::handle_qpiri_(const char *message) {
 
   std::string charger_source_priority_str = this->read_field_(message, &pos);
   if (this->charger_source_priority_) {
-    this->charger_source_priority_->publish_state(parse_number<int32_t>(charger_source_priority_str).value_or(NAN));
+    this->charger_source_priority_->publish_state(int_or_nan(parse_number<int32_t>(charger_source_priority_str)));
   }
   this->read_int_sensor_(message, &pos, this->parallel_max_num_);
   this->read_int_sensor_(message, &pos, this->machine_type_);
@@ -387,7 +390,7 @@ void Pipsolar::handle_qpiri_(const char *message) {
   std::string max_discharging_current_str = this->read_field_(message, &pos);
 
   if (this->input_voltage_range_) {
-    this->input_voltage_range_->publish_state(input_voltage_range.value_or(NAN));
+    this->input_voltage_range_->publish_state(int_or_nan(input_voltage_range));
   }
   // special for input voltage range switch
   if (this->input_voltage_range_switch_ && input_voltage_range.has_value()) {
@@ -395,7 +398,7 @@ void Pipsolar::handle_qpiri_(const char *message) {
   }
 
   if (this->output_source_priority_) {
-    this->output_source_priority_->publish_state(output_source_priority.value_or(NAN));
+    this->output_source_priority_->publish_state(int_or_nan(output_source_priority));
   }
   if (this->output_source_priority_select_) {
     this->output_source_priority_select_->map_and_publish(output_source_priority_str);
@@ -424,7 +427,7 @@ void Pipsolar::handle_qpiri_(const char *message) {
   }
 
   if (this->pv_ok_condition_for_parallel_) {
-    this->pv_ok_condition_for_parallel_->publish_state(pv_ok_condition_for_parallel.value_or(NAN));
+    this->pv_ok_condition_for_parallel_->publish_state(int_or_nan(pv_ok_condition_for_parallel));
   }
   // special for pv ok condition switch
   if (this->pv_ok_condition_for_parallel_switch_ && pv_ok_condition_for_parallel.has_value()) {
@@ -432,7 +435,7 @@ void Pipsolar::handle_qpiri_(const char *message) {
   }
 
   if (this->pv_power_balance_) {
-    this->pv_power_balance_->publish_state(pv_power_balance.value_or(NAN));
+    this->pv_power_balance_->publish_state(int_or_nan(pv_power_balance));
   }
   // special for power balance switch
   if (this->pv_power_balance_switch_ && pv_power_balance.has_value()) {
@@ -444,7 +447,7 @@ void Pipsolar::handle_qpiri_(const char *message) {
     this->operation_logic_->publish_state(operation_logic_str);
   }
   if (this->max_discharging_current_) {
-    this->max_discharging_current_->publish_state(parse_number<int32_t>(max_discharging_current_str).value_or(NAN));
+    this->max_discharging_current_->publish_state(int_or_nan(parse_number<int32_t>(max_discharging_current_str)));
   }
   if (this->max_discharging_current_select_) {
     this->max_discharging_current_select_->map_and_publish(max_discharging_current_str);
@@ -474,7 +477,7 @@ void Pipsolar::handle_qpiri_(const char *message) {
     this->battery_float_voltage_select_->map_and_publish(battery_float_voltage_str);
   }
   if (this->battery_type_) {
-    this->battery_type_->publish_state(parse_number<int32_t>(battery_type_str).value_or(NAN));
+    this->battery_type_->publish_state(int_or_nan(parse_number<int32_t>(battery_type_str)));
   }
   if (this->battery_type_select_) {
     this->battery_type_select_->map_and_publish(battery_type_str);
@@ -488,7 +491,7 @@ void Pipsolar::handle_qpiri_(const char *message) {
   }
   if (this->max_charging_time_at_cv_stage_) {
     this->max_charging_time_at_cv_stage_->publish_state(
-        parse_number<int32_t>(max_charging_time_at_cv_stage_str).value_or(NAN));
+        int_or_nan(parse_number<int32_t>(max_charging_time_at_cv_stage_str)));
   }
   if (this->battery_max_bulk_charging_time_select_) {
     this->battery_max_bulk_charging_time_select_->map_and_publish(max_charging_time_at_cv_stage_str);
@@ -537,7 +540,7 @@ void Pipsolar::handle_qpigs_(const char *message) {
 
   esphome::optional<int> battery_voltage_offset_for_fans_on = parse_number<int32_t>(this->read_field_(message, &pos));
   if (this->battery_voltage_offset_for_fans_on_) {
-    this->battery_voltage_offset_for_fans_on_->publish_state(battery_voltage_offset_for_fans_on.value_or(NAN) / 10.0f);
+    this->battery_voltage_offset_for_fans_on_->publish_state(int_or_nan(battery_voltage_offset_for_fans_on) / 10.0f);
   }
   this->read_int_sensor_(message, &pos, this->eeprom_version_);
   this->read_int_sensor_(message, &pos, this->pv1_charging_power_);
@@ -815,12 +818,12 @@ void Pipsolar::handle_qpiws_(const char *message) {
   }
 
   if (this->fault_code_) {
-    if (flags.length() < 35) {
-      this->fault_code_->publish_state(NAN);
-    } else {
-      std::string fc(flags, 32, 2);
-      this->fault_code_->publish_state(parse_number<int>(fc).value_or(NAN));
+    optional<bool> fault;
+    if (flags.length() >= 35) {
+      if (auto code = parse_number<int>(std::string(flags, 32, 2)))
+        fault = *code != 0;
     }
+    this->publish_binary_sensor_(fault, this->fault_code_);
   }
 }
 
@@ -907,7 +910,7 @@ void Pipsolar::handle_qpgs0_(const char *message) {
     std::string field = this->read_field_(message, &pos);
     if (this->serial_number_0_) {
       esphome::optional<int32_t> parsed = parse_number<int32_t>(field);
-      this->serial_number_0_->publish_state(parsed.has_value() ? (float) parsed.value() : NAN);
+      this->serial_number_0_->publish_state(int_or_nan(parsed));
     }
   }
 
@@ -1119,8 +1122,7 @@ void Pipsolar::read_float_sensor_(const char *message, size_t *pos, sensor::Sens
 void Pipsolar::read_int_sensor_(const char *message, size_t *pos, sensor::Sensor *sensor) {
   if (sensor != nullptr) {
     std::string field = this->read_field_(message, pos);
-    esphome::optional<int32_t> parsed = parse_number<int32_t>(field);
-    sensor->publish_state(parsed.has_value() ? parsed.value() : NAN);
+    sensor->publish_state(int_or_nan(parse_number<int32_t>(field)));
   } else {
     this->skip_field_(message, pos);
   }
