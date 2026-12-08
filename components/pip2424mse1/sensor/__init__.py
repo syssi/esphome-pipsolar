@@ -43,6 +43,11 @@ from ..const import (
     CONF_PV_POWER_BALANCE,
 )
 
+try:
+    from esphome.components.const import CONF_OUTPUT_MODE
+except ImportError:  # ESPHome < 2026.12
+    CONF_OUTPUT_MODE = "output_mode"
+
 DEPENDENCIES = ["uart"]
 
 
@@ -58,7 +63,6 @@ CONF_BATTERY_RATING_VOLTAGE = "battery_rating_voltage"
 CONF_PARALLEL_MAX_NUM = "parallel_max_num"
 CONF_MACHINE_TYPE = "machine_type"
 CONF_TOPOLOGY = "topology"
-CONF_OUTPUT_MODE = "output_mode"
 
 CONF_GRID_VOLTAGE = "grid_voltage"
 CONF_GRID_FREQUENCY = "grid_frequency"

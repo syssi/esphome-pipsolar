@@ -41,6 +41,11 @@ from ..const import (
     CONF_SOLAR_POWER_PRIORITY,
 )
 
+try:
+    from esphome.components.const import CONF_OUTPUT_MODE
+except ImportError:  # ESPHome < 2026.12
+    CONF_OUTPUT_MODE = "output_mode"
+
 DEPENDENCIES = ["uart"]
 
 # P005GS sensors
@@ -78,7 +83,6 @@ CONF_BATTERY_REDISCHARGE_VOLTAGE = "battery_redischarge_voltage"
 CONF_BATTERY_TYPE = "battery_type"
 CONF_PARALLEL_MAX_NUM = "parallel_max_num"
 CONF_TOPOLOGY = "topology"
-CONF_OUTPUT_MODE = "output_mode"
 CONF_MPPT_STRING = "mppt_string"
 
 # P007PGS0 sensors
