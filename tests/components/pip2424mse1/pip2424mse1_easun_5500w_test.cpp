@@ -272,6 +272,26 @@ TEST(Pip2424mse1Easun5500wTest, QpiwsPollErrorLeavesSummariesUnknown) {
   EXPECT_FALSE(faults.has_state());
 }
 
+TEST(Pip2424mse1Easun5500wTest, QpiwsFaultCode) {
+  TestablePipsolar inv;
+  binary_sensor::BinarySensor fault;
+  inv.set_fault_code(&fault);
+  inv.handle_qpiws_("(000000000000000000000000000000000");
+  EXPECT_FALSE(fault.state);
+  inv.handle_qpiws_("(000000000000000000000000000000005");
+  EXPECT_TRUE(fault.state);
+  inv.handle_poll_error_(POLLING_QPIWS);
+  EXPECT_FALSE(fault.has_state());
+}
+
+TEST(Pip2424mse1Easun5500wTest, QpiwsShortFlagsLeaveFaultCodeUnknown) {
+  TestablePipsolar inv;
+  binary_sensor::BinarySensor fault;
+  inv.set_fault_code(&fault);
+  inv.handle_qpiws_("(00000000000000000000000000000000");
+  EXPECT_FALSE(fault.has_state());
+}
+
 // ── Robustness ───────────────────────────────────────────────────────────────
 
 TEST(Pip2424mse1Easun5500wTest, NullSensorsDoNotCrash) {
