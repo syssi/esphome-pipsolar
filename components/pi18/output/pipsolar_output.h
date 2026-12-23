@@ -20,7 +20,11 @@ class PipsolarOutput : public output::FloatOutput {
   // printf template taking the level as an int, e.g. "^S013MCHGC0,%03d"
   void set_set_command(const char *command) { this->set_command_ = command; }
   void set_set_command(const std::string &command) = delete;
-  void set_charge_voltage(ChargeVoltage charge_voltage) { this->charge_voltage_ = charge_voltage; }
+  // Needs the parent: the other voltage of ^S015MCHGV comes from its PIRI reply
+  void set_charge_voltage(ChargeVoltage charge_voltage) {
+    this->charge_voltage_ = charge_voltage;
+    this->parent_->enable_charge_voltage_polling();
+  }
   void set_possible_values(std::vector<float> possible_values) { this->possible_values_ = std::move(possible_values); }
   void set_value(float value) { this->write_state(value); }
 

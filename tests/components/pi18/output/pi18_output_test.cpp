@@ -71,6 +71,39 @@ TEST(Pi18OutputTest, BulkThenFloatVoltageKeepsBothNewVoltages) {
   EXPECT_EQ(inv.queued_command(1), "^S015MCHGV564,530");
 }
 
+// Without a PIRI entity nothing else polls ^P007PIRI, and the voltage could never be set
+TEST(Pi18OutputTest, ChargeVoltageOutputPollsPiri) {
+  TestablePipsolar inv;
+  PipsolarOutput out;
+  out.set_parent(&inv);
+  out.set_charge_voltage(ChargeVoltage::FLOAT_VOLTAGE);
+  EXPECT_EQ(inv.polling_command(0), "^P007PIRI");
+  EXPECT_EQ(inv.polling_command(1), "");
+}
+
+// A PIRI entity and both voltage outputs poll ^P007PIRI only once
+TEST(Pi18OutputTest, ChargeVoltageOutputsDoNotPollPiriTwice) {
+  TestablePipsolar inv;
+  sensor::Sensor bulk_voltage;
+  inv.set_battery_bulk_voltage(&bulk_voltage);
+  PipsolarOutput bulk, flt;
+  bulk.set_parent(&inv);
+  bulk.set_charge_voltage(ChargeVoltage::BULK_VOLTAGE);
+  flt.set_parent(&inv);
+  flt.set_charge_voltage(ChargeVoltage::FLOAT_VOLTAGE);
+  EXPECT_EQ(inv.polling_command(0), "^P007PIRI");
+  EXPECT_EQ(inv.polling_command(1), "");
+}
+
+// The charging current commands don't depend on PIRI
+TEST(Pi18OutputTest, ChargingCurrentOutputDoesNotPollPiri) {
+  TestablePipsolar inv;
+  PipsolarOutput out;
+  out.set_parent(&inv);
+  out.set_set_command("^S013MCHGC0,%03d");
+  EXPECT_EQ(inv.polling_command(0), "");
+}
+
 TEST(Pi18OutputTest, ChargeVoltageWaitsForTheFirstPiriReply) {
   TestablePipsolar inv;
   PipsolarOutput out;

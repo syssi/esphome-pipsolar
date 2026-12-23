@@ -203,6 +203,8 @@ class Pipsolar : public uart::UARTDevice, public PollingComponent {
   esphome::optional<float> get_battery_float_voltage_setting() const { return this->battery_float_voltage_setting_; }
   // Queues ^S015MCHGV, which always sets both voltages. Returns false and queues nothing if a voltage doesn't fit.
   bool set_charge_voltages(float bulk_voltage, float float_voltage);
+  // Polls ^P007PIRI for the charge voltage outputs, which need it even without a PIRI entity
+  void enable_charge_voltage_polling() { this->add_polling_command_("^P007PIRI", POLLING_P007PIRI); }
 
   void setup() override;
   void loop() override;
