@@ -38,7 +38,6 @@ TYPES = {
     CONF_BACKLIGHT_ON: ("^S006PEF", "^S006PDF"),
     CONF_ALARM_ON_WHEN_PRIMARY_SOURCE_INTERRUPT: ("^S006PEG", "^S006PDG"),
     CONF_FAULT_CODE_RECORD: ("^S006PEH", "^S006PDH"),
-    CONF_POWER_SAVING: ("^S006PEI", "^S006PDI"),
 }
 
 PipsolarSwitch = pipsolar_ns.class_("PipsolarSwitch", switch.Switch, cg.Component)
@@ -49,6 +48,15 @@ PIPSWITCH_SCHEMA = switch.switch_schema(
 
 CONFIG_SCHEMA = PIPSOLAR_COMPONENT_SCHEMA.extend(
     {cv.Optional(type): PIPSWITCH_SCHEMA for type in TYPES}
+).extend(
+    {
+        # ^S006PEI/^S006PDI set the machine type (grid-tie/off-grid), not power saving
+        cv.Optional(CONF_POWER_SAVING): cv.invalid(
+            "The 'power_saving' switch has been removed: its commands ^S006PEI and "
+            "^S006PDI change the machine type (grid-tie/off-grid), not power saving. "
+            "Use the 'machine_type' select instead."
+        ),
+    }
 )
 
 
