@@ -395,6 +395,33 @@ TEST(Pi18Lv5048Test, P006modUnnamedModeReplacesThePreviousName) {
   EXPECT_EQ(mode_id.state, 7);
 }
 
+// The mode is one field of two digits; the first one is not just padding
+TEST(Pi18Lv5048Test, P006modReadsBothDigits) {
+  TestablePipsolar inv;
+  text_sensor::TextSensor mode;
+  sensor::Sensor mode_id;
+  inv.set_device_mode(&mode);
+  inv.set_device_mode_id(&mode_id);
+  inv.handle_p006mod_("^D00510");
+  EXPECT_STREQ(mode.state.c_str(), "Unknown mode");
+  EXPECT_EQ(mode_id.state, 10);
+}
+
+// Like a failed poll: the mode id is cleared and the name is kept
+TEST(Pi18Lv5048Test, P006modWithoutANumberClearsTheModeIdAndKeepsTheName) {
+  for (const char *answer : {"^D005", "^D0050X"}) {
+    TestablePipsolar inv;
+    text_sensor::TextSensor mode;
+    sensor::Sensor mode_id;
+    inv.set_device_mode(&mode);
+    inv.set_device_mode_id(&mode_id);
+    inv.handle_p006mod_(LV5048_P006MOD_BATTERY);
+    inv.handle_p006mod_(answer);
+    EXPECT_TRUE(std::isnan(mode_id.state)) << answer;
+    EXPECT_STREQ(mode.state.c_str(), "Battery mode") << answer;
+  }
+}
+
 // ── P007FLAG ──────────────────────────────────────────────────────────────────
 
 TEST(Pi18Lv5048Test, P007flagEnabledFlags) {

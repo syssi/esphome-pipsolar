@@ -96,10 +96,11 @@
 >>> 5E:50:30:30:37:50:49:52:49:EE:38:0D
 <<< 5E:44:30:38:39:32:33:30:30:2C:32:34:33:2C:32:33:30:30:2C:35:30:30:2C:32:34:33:2C:35:36:30:30:2C:35:36:30:30:2C:34:38:30:2C:34:37:30:2C:35:33:30:2C:34:34:30:2C:35:35:35:2C:35:34:34:2C:32:2C:30:33:30:2C:30:39:30:2C:31:2C:31:2C:32:2C:39:2C:30:2C:30:2C:31:2C:30:2C:31:2C:30:30:82:AE:0D
 
-# --- ^P006MOD (Device Mode, single char) ---
+# --- ^P006MOD (Device Mode, two digits) ---
 #
-# Response: ^D005<mode_code>  where mode code is a single digit
-# Known codes: 0=PowerOn 1=Standby 2=LinePower 3=BatteryMode 4=Fault 5=HybridMode
+# Response: ^D005XX  where XX is the mode as two digits, e.g. 05
+# Codes in the InfiniSolar V protocol (2017-09-26): 0=PowerOn 1=Standby 2=Bypass 3=BatteryMode 4=Fault 5=HybridMode
+# Not in the protocol: 6=Charge (MPP Solar's SolarPower app), 7 (an LV2424, just before it powers itself off)
 
 # BeckoPopov — mode 3 (battery/hybrid)
 >>> 5E:50:30:30:36:4D:4F:44:B1:25:0D

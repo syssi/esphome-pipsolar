@@ -500,38 +500,39 @@ void Pipsolar::handle_p006mod_(const char *message) {
   if (this->last_p006mod_) {
     this->last_p006mod_->publish_state(message);
   }
-  // ^D005<0><mode_char>  — mode digit is at index 6
-  if (strlen(message) < 7) {
+  // ^D005XX: the mode is one field of two digits, e.g. "05"
+  size_t pos = 0;
+  skip_start_(message, &pos);
+  const auto mode_id = this->read_int_(message, &pos);
+  if (!mode_id.has_value()) {
     // A failed poll passes an empty message. The text sensor has no invalid state and keeps its value.
     this->publish_sensor_(this->device_mode_id_, {});
     return;
   }
-  const char mode_char = message[6];
-  const int mode_id = mode_char - '0';
   if (this->device_mode_id_)
-    this->device_mode_id_->publish_state(mode_id);
+    this->device_mode_id_->publish_state(*mode_id);
   if (this->device_mode_) {
     const char *name;
-    switch (mode_char) {
-      case '0':
+    switch (*mode_id) {
+      case 0:
         name = "Power on mode";
         break;
-      case '1':
+      case 1:
         name = "Standby mode";
         break;
-      case '2':
+      case 2:
         name = "Bypass mode";
         break;
-      case '3':
+      case 3:
         name = "Battery mode";
         break;
-      case '4':
+      case 4:
         name = "Fault mode";
         break;
-      case '5':
+      case 5:
         name = "Hybrid mode";
         break;
-      case '6':
+      case 6:
         name = "Charge mode";
         break;
       default:
