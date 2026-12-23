@@ -114,9 +114,6 @@ class TestSensorTypes:
         assert sensor.CONF_SCC_CHARGE_POWER in sensor.TYPES
         assert sensor.CONF_SYNC_FREQUENCY in sensor.TYPES
 
-    def test_sensor_types_count(self):
-        assert len(sensor.TYPES) == 90
-
 
 class TestBinarySensorTypes:
     def test_qpigs_binary_sensors_present(self):
@@ -177,15 +174,72 @@ class TestBinarySensorTypes:
         assert binary_sensor.CONF_FAN_LOCK_STATUS in binary_sensor.TYPES
         assert binary_sensor.CONF_PARALLEL_WARNING in binary_sensor.TYPES
 
-    def test_binary_sensor_types_count(self):
-        assert len(binary_sensor.TYPES) == 71
-
     def test_binary_sensor_values_are_strings(self):
         for key in binary_sensor.TYPES:
             assert isinstance(key, str)
 
     def test_binary_sensor_values_unique(self):
         assert len(binary_sensor.TYPES) == len(set(binary_sensor.TYPES))
+
+
+from components.pip8048 import (  # noqa: E402
+    output as pip8048_output,
+    select as pip8048_select,
+    switch as pip8048_switch,
+    text_sensor as pip8048_ts,
+)
+
+
+class TestPip8048PlatformTypes:
+    def test_sensor_types_count(self):
+        assert len(sensor.TYPES) == 90
+
+    def test_binary_sensor_types_count(self):
+        assert len(binary_sensor.TYPES) == 71
+
+    def test_text_sensor_types_count(self):
+        assert len(pip8048_ts.TYPES) == 22
+
+    def test_switch_types_count(self):
+        assert len(pip8048_switch.TYPES) == 16
+
+    def test_output_types_count(self):
+        assert len(pip8048_output.TYPES) == 10
+
+    def test_select_types_count(self):
+        assert len(pip8048_select.TYPES) == 14
+
+
+# ── pip2424mse1 component ─────────────────────────────────────────────────────
+
+from components.pip2424mse1 import (  # noqa: E402
+    binary_sensor as pip2424mse1_bs,
+    output as pip2424mse1_output,
+    select as pip2424mse1_select,
+    sensor as pip2424mse1_sensor,
+    switch as pip2424mse1_switch,
+    text_sensor as pip2424mse1_ts,
+)
+
+
+class TestPip2424mse1PlatformTypes:
+    def test_sensor_types_count(self):
+        assert len(pip2424mse1_sensor.TYPES) == 44
+
+    def test_binary_sensor_types_count(self):
+        assert len(pip2424mse1_bs.TYPES) == 59
+
+    def test_text_sensor_types_count(self):
+        assert len(pip2424mse1_ts.TYPES) == 9
+
+    def test_switch_types_count(self):
+        assert len(pip2424mse1_switch.TYPES) == 7
+
+    def test_output_types_count(self):
+        assert len(pip2424mse1_output.TYPES) == 10
+
+    def test_select_types_count(self):
+        assert len(pip2424mse1_select.TYPES) == 3
 
 
 # ── pi18 component ────────────────────────────────────────────────────────────
@@ -263,9 +317,6 @@ class TestPi18SensorTypes:
         assert pi18_sensor.CONF_TOTAL_OUTPUT_LOAD_PERCENT in pi18_sensor.TYPES
         assert pi18_sensor.CONF_TOTAL_BATTERY_CHARGING_CURRENT in pi18_sensor.TYPES
 
-    def test_sensor_types_count(self):
-        assert len(pi18_sensor.TYPES) == 52
-
     def test_sensor_keys_unique(self):
         assert len(pi18_sensor.TYPES) == len(set(pi18_sensor.TYPES))
 
@@ -303,9 +354,6 @@ class TestPi18BinarySensorTypes:
         assert pi18_bs.CONF_WARNING_SCC1_BATTERY_TOO_LOW_TO_CHARGE in pi18_bs.TYPES
         assert pi18_bs.CONF_WARNING_SCC2_BATTERY_TOO_LOW_TO_CHARGE in pi18_bs.TYPES
 
-    def test_binary_sensor_types_count(self):
-        assert len(pi18_bs.TYPES) == 26
-
     def test_binary_sensor_values_unique(self):
         assert len(pi18_bs.TYPES) == len(set(pi18_bs.TYPES))
 
@@ -330,9 +378,6 @@ class TestPi18TextSensorTypes:
         assert pi18_ts.CONF_LAST_P005FWS in pi18_ts.TYPES
         assert pi18_ts.CONF_LAST_P005ET in pi18_ts.TYPES
 
-    def test_text_sensor_types_count(self):
-        assert len(pi18_ts.TYPES) == 13
-
     def test_text_sensor_values_unique(self):
         assert len(pi18_ts.TYPES) == len(set(pi18_ts.TYPES))
 
@@ -354,9 +399,6 @@ class TestPi18SwitchTypes:
             pi18_switch.CONFIG_SCHEMA(
                 {"pipsolar_id": "inverter0", "power_saving": {"name": "power saving"}}
             )
-
-    def test_switch_types_count(self):
-        assert len(pi18_switch.TYPES) == 13
 
 
 # ── pi18 outputs ──────────────────────────────────────────────────────────────
@@ -380,3 +422,26 @@ class TestPi18OutputTypes:
         }
         for key in pi18_output.CHARGE_VOLTAGES:
             assert pi18_output.TYPES[key][1] is None
+
+
+from components.pi18 import select as pi18_select  # noqa: E402
+
+
+class TestPi18PlatformTypes:
+    def test_sensor_types_count(self):
+        assert len(pi18_sensor.TYPES) == 52
+
+    def test_binary_sensor_types_count(self):
+        assert len(pi18_bs.TYPES) == 26
+
+    def test_text_sensor_types_count(self):
+        assert len(pi18_ts.TYPES) == 13
+
+    def test_switch_types_count(self):
+        assert len(pi18_switch.TYPES) == 13
+
+    def test_output_types_count(self):
+        assert len(pi18_output.TYPES) == 4
+
+    def test_select_types_count(self):
+        assert len(pi18_select.TYPES) == 8
