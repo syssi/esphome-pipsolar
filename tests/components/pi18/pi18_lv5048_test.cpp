@@ -665,6 +665,18 @@ TEST(Pi18Lv5048Test, P005gsPollErrorKeepsLastTextStates) {
   EXPECT_STREQ(dc_ac.state.c_str(), "DC-AC");
 }
 
+TEST(Pi18Lv5048Test, P006modPollErrorClearsTheModeIdAndKeepsTheName) {
+  TestablePipsolar inv;
+  text_sensor::TextSensor mode;
+  sensor::Sensor mode_id;
+  inv.set_device_mode(&mode);
+  inv.set_device_mode_id(&mode_id);
+  inv.handle_p006mod_(LV5048_P006MOD_BATTERY);
+  inv.handle_poll_error_(POLLING_P006MOD);
+  EXPECT_TRUE(std::isnan(mode_id.state));
+  EXPECT_STREQ(mode.state.c_str(), "Battery mode");
+}
+
 TEST(Pi18Lv5048Test, P007piriPollErrorInventsNoStates) {
   TestablePipsolar inv;
   sensor::Sensor under_v, bat_type, max_ac_chg, chg_prio;
