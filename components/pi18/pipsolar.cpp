@@ -1,4 +1,5 @@
 #include "pipsolar.h"
+#include <cmath>
 #include <cstring>
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
@@ -293,6 +294,21 @@ void Pipsolar::queue_command(const std::string &command) {
   ESP_LOGD(TAG, "Command queue full dropping command: %s", command.c_str());
 }
 
+bool Pipsolar::set_charge_voltages(float bulk_voltage, float float_voltage) {
+  const auto bulk_tenths = static_cast<int>(lroundf(bulk_voltage * 10.0f));
+  const auto float_tenths = static_cast<int>(lroundf(float_voltage * 10.0f));
+  // The length in the command (015) allows for exactly three digits per voltage
+  if (bulk_tenths < 1 || bulk_tenths > 999 || float_tenths < 1 || float_tenths > 999)
+    return false;
+  char command[24];
+  snprintf(command, sizeof(command), "^S015MCHGV%03d,%03d", bulk_tenths, float_tenths);
+  this->queue_command(command);
+  // Lets the other voltage be set before the next PIRI reply, which corrects this if the inverter refused it
+  this->battery_bulk_voltage_setting_ = bulk_voltage;
+  this->battery_float_voltage_setting_ = float_voltage;
+  return true;
+}
+
 void Pipsolar::handle_poll_response_(ENUMPollingCommand polling_command, const char *message) {
   switch (polling_command) {
     case POLLING_P007PIRI:
@@ -426,8 +442,15 @@ void Pipsolar::handle_p007piri_(const char *message) {
   const auto bat_under_v_raw = this->read_int_(message, &pos);
   this->publish_sensor_(this->battery_under_voltage_, bat_under_v_raw, 0.1f);
 
-  read_sensor_(message, &pos, this->battery_bulk_voltage_, 0.1f);
-  read_sensor_(message, &pos, this->battery_float_voltage_, 0.1f);
+  // Kept even without sensors: ^S015MCHGV sets both voltages, so changing one resends the other
+  const auto bulk_voltage = this->read_int_(message, &pos);
+  const auto float_voltage = this->read_int_(message, &pos);
+  this->publish_sensor_(this->battery_bulk_voltage_, bulk_voltage, 0.1f);
+  this->publish_sensor_(this->battery_float_voltage_, float_voltage, 0.1f);
+  if (bulk_voltage.has_value() && float_voltage.has_value()) {
+    this->battery_bulk_voltage_setting_ = *bulk_voltage * 0.1f;
+    this->battery_float_voltage_setting_ = *float_voltage * 0.1f;
+  }
 
   const auto bat_type = this->read_int_(message, &pos);
   const auto max_ac_charging_i = this->read_int_(message, &pos);

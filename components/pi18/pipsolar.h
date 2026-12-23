@@ -197,6 +197,15 @@ class Pipsolar : public uart::UARTDevice, public PollingComponent {
   PIPSOLAR_SWITCH(fault_code_record_switch, P007FLAG)
 
   void queue_command(const std::string &command);
+
+  // Bulk and float voltage (V) from the last PIRI reply or charge voltage write, empty until the first PIRI reply
+  esphome::optional<float> get_battery_bulk_voltage_setting() const { return this->battery_bulk_voltage_setting_; }
+  esphome::optional<float> get_battery_float_voltage_setting() const { return this->battery_float_voltage_setting_; }
+  // Queues ^S015MCHGV, which always sets both voltages. Returns false and queues nothing if a voltage doesn't fit.
+  bool set_charge_voltages(float bulk_voltage, float float_voltage);
+  // Polls ^P007PIRI for the charge voltage outputs, which need it even without a PIRI entity
+  void enable_charge_voltage_polling() { this->add_polling_command_("^P007PIRI", POLLING_P007PIRI); }
+
   void setup() override;
   void loop() override;
   void dump_config() override;
@@ -248,6 +257,9 @@ class Pipsolar : public uart::UARTDevice, public PollingComponent {
   // Missing field -> empty optional; otherwise non-zero -> true
   esphome::optional<bool> read_flag_(const char *message, size_t *pos);
   void read_sensor_(const char *message, size_t *pos, sensor::Sensor *sensor, float scale = 1.0f);
+
+  esphome::optional<float> battery_bulk_voltage_setting_;
+  esphome::optional<float> battery_float_voltage_setting_;
 
   std::string command_queue_[COMMAND_QUEUE_LENGTH];
   uint8_t command_queue_position_ = 0;

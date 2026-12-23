@@ -22,6 +22,15 @@ CONF_POSSIBLE_VALUES = "possible_values"
 
 _VOLTAGE_STEPS = [round(v * 0.1, 1) for v in range(480, 585)]
 
+ChargeVoltage = pipsolar_ns.enum("ChargeVoltage", is_class=True)
+
+# ^S015MCHGVmmm,nnn sets bulk and float together, in 0.1 V. These outputs have no
+# template: the component fills in the other voltage from the last PIRI reply.
+CHARGE_VOLTAGES = {
+    CONF_BATTERY_BULK_VOLTAGE: ChargeVoltage.BULK_VOLTAGE,
+    CONF_BATTERY_FLOAT_VOLTAGE: ChargeVoltage.FLOAT_VOLTAGE,
+}
+
 TYPES = {
     CONF_CURRENT_MAX_AC_CHARGING_CURRENT: (
         [2, 10, 20, 30, 40, 50, 60, 70, 80, 90],
@@ -31,16 +40,8 @@ TYPES = {
         [10, 20, 30, 40, 50, 60, 70, 80, 90],
         "^S013MCHGC0,%03d",
     ),
-    # ^S015MCHGVmmm.m,nnn.n — bulk and float share the same command;
-    # the other voltage is left at its current value by the inverter
-    CONF_BATTERY_BULK_VOLTAGE: (
-        _VOLTAGE_STEPS,
-        "^S015MCHGV%04.1f,%04.1f",
-    ),
-    CONF_BATTERY_FLOAT_VOLTAGE: (
-        _VOLTAGE_STEPS,
-        "^S015MCHGV%04.1f,%04.1f",
-    ),
+    CONF_BATTERY_BULK_VOLTAGE: (_VOLTAGE_STEPS, None),
+    CONF_BATTERY_FLOAT_VOLTAGE: (_VOLTAGE_STEPS, None),
 }
 
 CONFIG_SCHEMA = PIPSOLAR_COMPONENT_SCHEMA.extend(
@@ -67,7 +68,10 @@ async def to_code(config):
             var = cg.new_Pvariable(conf[CONF_ID])
             await output.register_output(var, conf)
             cg.add(var.set_parent(paren))
-            cg.add(var.set_set_command(command))
+            if command is not None:
+                cg.add(var.set_set_command(command))
+            if type in CHARGE_VOLTAGES:
+                cg.add(var.set_charge_voltage(CHARGE_VOLTAGES[type]))
             if CONF_POSSIBLE_VALUES in conf:
                 cg.add(var.set_possible_values(conf[CONF_POSSIBLE_VALUES]))
 

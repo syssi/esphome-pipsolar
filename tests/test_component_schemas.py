@@ -192,6 +192,7 @@ class TestBinarySensorTypes:
 
 from components.pi18 import (  # noqa: E402
     binary_sensor as pi18_bs,
+    output as pi18_output,
     sensor as pi18_sensor,
     text_sensor as pi18_ts,  # noqa: E402
 )
@@ -356,3 +357,26 @@ class TestPi18SwitchTypes:
 
     def test_switch_types_count(self):
         assert len(pi18_switch.TYPES) == 13
+
+
+# ── pi18 outputs ──────────────────────────────────────────────────────────────
+
+
+class TestPi18OutputTypes:
+    def test_command_templates_carry_their_length(self):
+        # The length counts the payload plus 2 CRC bytes and the CR
+        for values, command in pi18_output.TYPES.values():
+            if command is None:
+                continue
+            for value in values:
+                sent = command % value
+                assert int(sent[2:5]) == len(sent) - 5 + 3
+
+    def test_charge_voltages_have_no_single_value_template(self):
+        # ^S015MCHGV always carries both voltages
+        assert set(pi18_output.CHARGE_VOLTAGES) == {
+            pi18_output.CONF_BATTERY_BULK_VOLTAGE,
+            pi18_output.CONF_BATTERY_FLOAT_VOLTAGE,
+        }
+        for key in pi18_output.CHARGE_VOLTAGES:
+            assert pi18_output.TYPES[key][1] is None
