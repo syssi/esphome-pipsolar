@@ -501,8 +501,11 @@ void Pipsolar::handle_p006mod_(const char *message) {
     this->last_p006mod_->publish_state(message);
   }
   // ^D005<0><mode_char>  — mode digit is at index 6
-  if (strlen(message) < 7)
+  if (strlen(message) < 7) {
+    // A failed poll passes an empty message. The text sensor has no invalid state and keeps its value.
+    this->publish_sensor_(this->device_mode_id_, {});
     return;
+  }
   const char mode_char = message[6];
   const int mode_id = mode_char - '0';
   if (this->device_mode_id_)
