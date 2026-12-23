@@ -188,6 +188,60 @@ class TestBinarySensorTypes:
         assert len(binary_sensor.TYPES) == len(set(binary_sensor.TYPES))
 
 
+from components.pip8048 import (  # noqa: E402
+    output as pip8048_output,
+    select as pip8048_select,
+    switch as pip8048_switch,
+    text_sensor as pip8048_ts,
+)
+
+
+class TestPip8048PlatformTypes:
+    def test_text_sensor_types_count(self):
+        assert len(pip8048_ts.TYPES) == 22
+
+    def test_switch_types_count(self):
+        assert len(pip8048_switch.TYPES) == 16
+
+    def test_output_types_count(self):
+        assert len(pip8048_output.TYPES) == 10
+
+    def test_select_types_count(self):
+        assert len(pip8048_select.TYPES) == 14
+
+
+# ── pip2424mse1 component ─────────────────────────────────────────────────────
+
+from components.pip2424mse1 import (  # noqa: E402
+    binary_sensor as pip2424mse1_bs,
+    output as pip2424mse1_output,
+    select as pip2424mse1_select,
+    sensor as pip2424mse1_sensor,
+    switch as pip2424mse1_switch,
+    text_sensor as pip2424mse1_ts,
+)
+
+
+class TestPip2424mse1PlatformTypes:
+    def test_sensor_types_count(self):
+        assert len(pip2424mse1_sensor.TYPES) == 44
+
+    def test_binary_sensor_types_count(self):
+        assert len(pip2424mse1_bs.TYPES) == 59
+
+    def test_text_sensor_types_count(self):
+        assert len(pip2424mse1_ts.TYPES) == 9
+
+    def test_switch_types_count(self):
+        assert len(pip2424mse1_switch.TYPES) == 7
+
+    def test_output_types_count(self):
+        assert len(pip2424mse1_output.TYPES) == 10
+
+    def test_select_types_count(self):
+        assert len(pip2424mse1_select.TYPES) == 3
+
+
 # ── pi18 component ────────────────────────────────────────────────────────────
 
 from components.pi18 import (  # noqa: E402
@@ -383,3 +437,11 @@ class TestPi18OutputTypes:
 
     def test_output_types_count(self):
         assert len(pi18_output.TYPES) == 4
+
+
+from components.pi18 import select as pi18_select  # noqa: E402
+
+
+class TestPi18SelectTypes:
+    def test_select_types_count(self):
+        assert len(pi18_select.TYPES) == 8
