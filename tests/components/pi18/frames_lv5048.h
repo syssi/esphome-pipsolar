@@ -53,6 +53,13 @@ static const char LV5048_P006MOD_BATTERY[] = "^D00503";
 // BanannaJoe — mode 5 (hybrid)
 static const char LV5048_P006MOD_HYBRID[] = "^D00505";
 
+// LV2424 — mode 0 while it starts up, and mode 7 just before it powers itself off
+static const char LV2424_P006MOD_POWER_ON[] = "^D00500";
+static const char LV2424_P006MOD_POWERING_OFF[] = "^D00507";
+
+// Not a capture: mode 6 with the framing of the replies above
+static const char P006MOD_CHARGE[] = "^D00506";
+
 // ── ^P007PGS0 responses ───────────────────────────────────────────────────────
 //
 // Single unit in parallel system, unit 0 idle (no grid, no AC output),
