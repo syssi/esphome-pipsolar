@@ -510,6 +510,9 @@ void Pipsolar::handle_p006mod_(const char *message) {
   if (this->device_mode_) {
     const char *name;
     switch (mode_char) {
+      case '0':
+        name = "Power on mode";
+        break;
       case '1':
         name = "Standby mode";
         break;
@@ -525,12 +528,15 @@ void Pipsolar::handle_p006mod_(const char *message) {
       case '5':
         name = "Hybrid mode";
         break;
+      case '6':
+        name = "Charge mode";
+        break;
       default:
-        name = nullptr;
+        // An LV2424 reports 7 just before it powers itself off
+        name = "Unknown mode";
         break;
     }
-    if (name)
-      this->device_mode_->publish_state(name);
+    this->device_mode_->publish_state(name);
   }
 }
 

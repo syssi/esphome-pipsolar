@@ -364,6 +364,37 @@ TEST(Pi18Lv5048Test, P006modHybridMode) {
   EXPECT_EQ(mode_id.state, 5);
 }
 
+TEST(Pi18Lv5048Test, P006modPowerOnMode) {
+  TestablePipsolar inv;
+  text_sensor::TextSensor mode;
+  sensor::Sensor mode_id;
+  inv.set_device_mode(&mode);
+  inv.set_device_mode_id(&mode_id);
+  inv.handle_p006mod_(LV2424_P006MOD_POWER_ON);
+  EXPECT_STREQ(mode.state.c_str(), "Power on mode");
+  EXPECT_EQ(mode_id.state, 0);
+}
+
+TEST(Pi18Lv5048Test, P006modChargeMode) {
+  TestablePipsolar inv;
+  text_sensor::TextSensor mode;
+  inv.set_device_mode(&mode);
+  inv.handle_p006mod_(P006MOD_CHARGE);
+  EXPECT_STREQ(mode.state.c_str(), "Charge mode");
+}
+
+TEST(Pi18Lv5048Test, P006modUnnamedModeReplacesThePreviousName) {
+  TestablePipsolar inv;
+  text_sensor::TextSensor mode;
+  sensor::Sensor mode_id;
+  inv.set_device_mode(&mode);
+  inv.set_device_mode_id(&mode_id);
+  inv.handle_p006mod_(LV5048_P006MOD_BATTERY);
+  inv.handle_p006mod_(LV2424_P006MOD_POWERING_OFF);
+  EXPECT_STREQ(mode.state.c_str(), "Unknown mode");
+  EXPECT_EQ(mode_id.state, 7);
+}
+
 // ── P007FLAG ──────────────────────────────────────────────────────────────────
 
 TEST(Pi18Lv5048Test, P007flagEnabledFlags) {
