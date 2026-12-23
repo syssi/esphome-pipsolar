@@ -380,3 +380,6 @@ class TestPi18OutputTypes:
         }
         for key in pi18_output.CHARGE_VOLTAGES:
             assert pi18_output.TYPES[key][1] is None
+
+    def test_output_types_count(self):
+        assert len(pi18_output.TYPES) == 4
