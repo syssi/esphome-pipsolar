@@ -334,3 +334,25 @@ class TestPi18TextSensorTypes:
 
     def test_text_sensor_values_unique(self):
         assert len(pi18_ts.TYPES) == len(set(pi18_ts.TYPES))
+
+
+from components.pi18 import switch as pi18_switch  # noqa: E402
+from components.pi18.const import CONF_POWER_SAVING as PI18_CONF_POWER_SAVING  # noqa: E402
+
+
+class TestPi18SwitchTypes:
+    def test_power_saving_switch_removed(self):
+        # ^S006PEI/^S006PDI set the machine type, not power saving
+        assert PI18_CONF_POWER_SAVING not in pi18_switch.TYPES
+
+    def test_power_saving_switch_rejected_with_hint(self):
+        import esphome.config_validation as cv
+        import pytest
+
+        with pytest.raises(cv.Invalid, match="machine_type"):
+            pi18_switch.CONFIG_SCHEMA(
+                {"pipsolar_id": "inverter0", "power_saving": {"name": "power saving"}}
+            )
+
+    def test_switch_types_count(self):
+        assert len(pi18_switch.TYPES) == 13

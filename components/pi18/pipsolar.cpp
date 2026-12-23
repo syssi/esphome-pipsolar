@@ -533,7 +533,7 @@ void Pipsolar::handle_p007flag_(const char *message) {
       {this->backlight_on_, this->backlight_on_switch_},
       {this->alarm_on_when_primary_source_interrupt_, this->alarm_on_when_primary_source_interrupt_switch_},
       {this->fault_code_record_, this->fault_code_record_switch_},
-      {this->power_saving_, nullptr},
+      {this->power_saving_, nullptr},  // no switch: ^S006PEI/^S006PDI set the machine type
   };
   // Firmwares that report fewer flags leave the remaining sensors unknown and switches unchanged
   for (const auto &flag : flags) {
