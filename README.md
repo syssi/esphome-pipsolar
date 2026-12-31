@@ -33,6 +33,13 @@ The project provides three components for different protocol variants:
 * MppSolar compatible units responding to `^P005GS`
 
 
+## Other inverters
+
+These inverters use another protocol and are supported by separate projects:
+
+* MPP Solar MPI 15KW (PI17 protocol): [esphome-mpi15k](https://github.com/JakobTewes/esphome-mpi15k)
+* EASUN SMT-III / Isolar SMT 12KP ("H" commands): [esphome-easun-smt-iii](https://github.com/ljulina/esphome-easun-smt-iii)
+
 ## Requirements
 
 * [ESPHome 2026.3.0 or higher](https://github.com/esphome/esphome/releases).
